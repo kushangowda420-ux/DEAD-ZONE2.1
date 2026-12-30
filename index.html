@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes" />
+    <meta name="theme-color" content="#07090d" />
+    <link rel="icon" href="data:," />
+    <title>DEAD ZONE</title>
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        background: #07090d;
+        color: #f4efe9;
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      #unity-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: none;
+      }
+      #dz-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(ellipse at 50% 38%, #1b1512 0%, #0b0c10 58%, #06070a 100%);
+        text-align: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .dz-loader-mark {
+        width: 46px;
+        height: 4px;
+        background: #e84738;
+        margin-bottom: 22px;
+        box-shadow: 0 0 24px rgba(232, 71, 56, 0.55);
+      }
+      .dz-loader-title {
+        font-size: clamp(34px, 8vw, 76px);
+        font-weight: 900;
+        letter-spacing: 0.2em;
+        line-height: 1;
+        padding-left: 0.2em;
+        color: #f4efe9;
+      }
+      .dz-loader-sub {
+        margin-top: 14px;
+        font-size: clamp(11px, 2.2vw, 15px);
+        font-weight: 700;
+        letter-spacing: 0.36em;
+        color: #e8a84b;
+      }
+      .dz-loader-track {
+        width: min(360px, 72vw);
+        height: 4px;
+        margin-top: 44px;
+        background: rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+      }
+      .dz-loader-fill {
+        width: 0%;
+        height: 100%;
+        background: #e84738;
+        transition: width 0.15s linear;
+      }
+      .dz-loader-status {
+        margin-top: 16px;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        color: rgba(244, 239, 233, 0.55);
+      }
+      #dz-loader.error .dz-loader-fill {
+        background: #b3261e;
+      }
+      #dz-loader.error .dz-loader-status {
+        max-width: 640px;
+        color: #ffb4a8;
+        letter-spacing: 0.04em;
+        line-height: 1.5;
+      }
+      #diagnostics-icon {
+        position: fixed;
+        bottom: 10px;
+        right: 0;
+        z-index: 20;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="unity-canvas"
+      width="960"
+      height="600"
+      tabindex="-1"
+      style="background: #231F20"
+    ></canvas>
+
+    <div id="dz-loader" role="status" aria-live="polite">
+      <div class="dz-loader-mark"></div>
+      <div class="dz-loader-title">DEAD ZONE</div>
+      <div class="dz-loader-sub">SURVIVE THE HORDE</div>
+      <div class="dz-loader-track"><div id="dz-loader-fill" class="dz-loader-fill"></div></div>
+      <div id="dz-loader-status" class="dz-loader-status">LOADING</div>
+    </div>
+
+
+    <script src="Build/WebGL.loader.js"></script>
+    <script>
+      (function () {
+        var loader = document.getElementById("dz-loader");
+        var fill = document.getElementById("dz-loader-fill");
+        var status = document.getElementById("dz-loader-status");
+        var canvas = document.querySelector("#unity-canvas");
+
+        function showLoadError(message) {
+          if (loader) loader.className = "error";
+          if (status) status.textContent = "FAILED TO LOAD — " + (message || "Please reload the page.");
+        }
+
+        createUnityInstance(canvas, {
+          arguments: [],
+          dataUrl: "Build/WebGL.data.unityweb",
+          frameworkUrl: "Build/WebGL.framework.js.unityweb",
+          codeUrl: "Build/WebGL.wasm.unityweb",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Dead Zone",
+          productName: "DEAD ZONE",
+          productVersion: "2.1.0",
+          autoSyncPersistentDataPath: true,
+          // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
+          // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
+        }, function (progress) {
+          if (fill) fill.style.width = Math.round(progress * 100) + "%";
+          if (status) status.textContent = "LOADING  " + Math.round(progress * 100) + "%";
+        })
+          .then(function (unityInstance) {
+            if (loader) loader.parentNode.removeChild(loader);
+          })
+          .catch(function (message) {
+            showLoadError(message);
+            alert(message);
+          });
+      })();
+    </script>
+  </body>
+</html>
