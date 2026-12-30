@@ -141,7 +141,7 @@
           productVersion: "2.1.0",
           autoSyncPersistentDataPath: true,
           // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
-          // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
+          devicePixelRatio: 1,
         }, function (progress) {
           if (fill) fill.style.width = Math.round(progress * 100) + "%";
           if (status) status.textContent = "LOADING  " + Math.round(progress * 100) + "%";
